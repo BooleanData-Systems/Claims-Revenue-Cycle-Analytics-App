@@ -18,6 +18,8 @@ This accelerator provides real-time visibility into claims performance, denial p
 
 ### Industry Benchmarks
 
+All metrics are compared against healthcare industry standards:
+
 | Metric | Good | Moderate | Warning |
 |--------|------|----------|---------|
 | Denial Rate | < 10% | 10-15% | > 15% |
@@ -72,15 +74,13 @@ After installing the app, you will be prompted to bind four tables from your acc
 
 ### Enable Cortex AI (Required for AI Features)
 
-After installing the app, grant the Cortex user role to enable AI-powered insights:
-
-```sql
-GRANT DATABASE ROLE SNOWFLAKE.CORTEX_USER TO APPLICATION <app_name>;
-``` 
+After installing the app, grant the Cortex user role via the **Permissions** tab in Snowsight. The app declares the `SNOWFLAKE.CORTEX_USER` database role in its manifest, so no manual SQL is needed.
 
 ### Binding References
 
-After installation, bind your tables in Snowsight or via SQL:
+When you first open the app, you will be prompted to bind the required table references (Claims, Payments, Denials) and the optional Payers table directly in the Streamlit interface via the Permissions SDK.
+
+Alternatively, you can bind them via SQL:
 
 ```sql
 CALL <app_name>.CONFIG.REGISTER_SINGLE_REFERENCE(
@@ -98,4 +98,45 @@ CALL <app_name>.CONFIG.REGISTER_SINGLE_REFERENCE(
 CALL <app_name>.CONFIG.REGISTER_SINGLE_REFERENCE(
   'PAYERS_TABLE', 'ADD',
   SYSTEM$REFERENCE('TABLE', 'your_db.your_schema.payers', 'PERSISTENT', 'SELECT'));
- ```  
+```
+
+## Privileges
+
+This application does not require any account-level privileges. All views are created within the app's own schemas.
+
+| Privilege | Required | Purpose |
+|-----------|----------|---------|
+| Cortex User Role | Yes (for AI) | Granted via Permissions tab in Snowsight |
+
+## AI Features
+
+The AI Agent and executive briefings use **Snowflake Cortex** (`COMPLETE` function). Requirements:
+
+- A Cortex-enabled Snowflake region
+- Models used (in fallback order): `llama3.1-70b`, `mistral-large2`, `llama3.1-8b`
+
+AI responses are grounded entirely in your data. No external data is accessed.
+
+## Filters
+
+Use sidebar filters to narrow analysis by:
+
+- **Date Range** — All Time, Last 30/90 Days, Last 6/12 Months, YTD
+- **Department** — Filter by department
+- **Payer** — Filter by insurance payer
+- **Claim Status** — Filter by claim status
+
+All charts, KPIs, and AI insights update automatically when filters change.
+
+## Data Privacy
+
+- This app reads your data via Snowflake references — data never leaves your account
+- No data is copied, stored, or transmitted externally
+- AI processing occurs entirely within Snowflake Cortex
+- The app requests only SELECT privileges on your tables
+
+## Version History
+
+| Version | Date | Changes |
+|---------|------|---------|
+| 2.5.0 | 2026-04 | Initial Marketplace release |
